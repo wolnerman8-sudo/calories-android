@@ -13,9 +13,10 @@ COL = {
  'fiber': 'Fibres alimentaires (g/100 g)', 'sugars': 'Sucres (g/100 g)', 'salt': 'Sel chlorure de sodium (g/100 g)',
  'satfat': 'AG saturés (g/100 g)', 'calcium': 'Calcium (mg/100 g)', 'iron': 'Fer (mg/100 g)',
  'vitc': 'Vitamine C (mg/100 g)', 'vitd': 'Vitamine D (µg/100 g)',
+ 'zinc': 'Zinc (mg/100 g)', 'iodine': 'Iode (µg/100 g)',
  'alcohol': 'Alcool (éthanol) (g/100 g)',
 }
-NUT = ['fiber', 'sugars', 'salt', 'satfat', 'calcium', 'iron', 'vitc', 'vitd']
+NUT = ['fiber', 'sugars', 'salt', 'satfat', 'calcium', 'iron', 'vitc', 'vitd', 'zinc', 'iodine']
 def val(x, k):
     v = x['composition'].get(COL[k], {}).get('valeur', '-').strip()
     if v in ('-', ''): return None
@@ -65,14 +66,14 @@ def n(v, dec):
     s = f'{v:.{dec}f}'
     if '.' in s: s = s.rstrip('0').rstrip('.')
     return '0' if s == '-0' else s
-def ndec(k): return {'calcium': 0, 'vitc': 1, 'iron': 2, 'vitd': 2, 'salt': 2}.get(k, 1)
+def ndec(k): return {'calcium': 0, 'vitc': 1, 'iron': 2, 'vitd': 2, 'salt': 2, 'zinc': 2, 'iodine': 1}.get(k, 1)
 cats = []
 for c in dict.fromkeys(r[0] for r in rows): cats.append(c)
 out = ['package com.wolnerman.calories', '',
  '// FICHIER GÉNÉRÉ par tools/gen_foods.py — ne pas modifier à la main.',
  '// Valeurs pour 100 g : Anses. 2025. Table de composition nutritionnelle des aliments Ciqual 2025.',
  '// https://doi.org/10.57745/RDMHWY (Licence Ouverte Etalab 2.0). Recettes = calcul à partir des ingrédients Ciqual.',
- '// Colonnes : nom|catégorie|kcal|glucides|protéines|lipides|fibres|sucres|sel|AG saturés|calcium mg|fer mg|vit C mg|vit D µg|',
+ '// Colonnes : nom|catégorie|kcal|glucides|protéines|lipides|fibres|sucres|sel|AG saturés|calcium mg|fer mg|vit C mg|vit D µg|zinc mg|iode µg|',
  '//            poids unitaire g|unité|alias (;)|drapeaux F/P|source|alcool g (v2.10). Champ vide = inconnu / 0.', '',
  'internal object FoodData {']
 for i, c in enumerate(cats):

@@ -37,6 +37,7 @@ data class LineNutrition(
     val proteins: Double?,
     val fat: Double?,
     val fiber: Double?,
+    val micros: Map<String, Double> = emptyMap(),  // nutriments hors fibres (zinc, iode, …) pour la quantité
 )
 
 data class RecipeTotals(
@@ -49,6 +50,7 @@ data class RecipeTotals(
     val fiber: Double?,
     val included: Int,
     val excluded: Int,
+    val micros: Map<String, Double> = emptyMap(),
 )
 
 object RecipeLogic {
@@ -160,6 +162,7 @@ object RecipeLogic {
                 carbs = line.manualCarbs100?.times(factor), carbsUsed = used?.times(factor),
                 proteins = line.manualProt100?.times(factor), fat = line.manualFat100?.times(factor),
                 fiber = line.manualFiber100?.times(factor),
+                micros = emptyMap(),
             )
         }
         val f = line.food ?: return null
@@ -172,6 +175,7 @@ object RecipeLogic {
             carbs = totalG?.times(factor), carbsUsed = used?.times(factor),
             proteins = f.proteins?.times(factor), fat = f.fat?.times(factor),
             fiber = fib?.times(factor),
+            micros = f.nutrients.filterKeys { it != "fiber" }.mapValues { it.value * factor },
         )
     }
 
@@ -182,6 +186,8 @@ object RecipeLogic {
             val vs = included.mapNotNull(sel)
             return if (vs.isEmpty()) null else vs.sum()
         }
+        val microKeys = included.flatMap { it.micros.keys }.toSet()
+        val micros = microKeys.associateWith { k -> included.mapNotNull { it.micros[k] }.sum() }
         return RecipeTotals(
             grams = included.sumOf { it.grams },
             kcal = included.sumOf { it.kcal },
@@ -192,6 +198,7 @@ object RecipeLogic {
             fiber = sum { it.fiber },
             included = included.size,
             excluded = nuts.count { it.second == null },
+            micros = micros,
         )
     }
 
@@ -202,6 +209,7 @@ object RecipeLogic {
             grams = t.grams / n, kcal = t.kcal / n,
             carbs = d(t.carbs), carbsUsed = d(t.carbsUsed),
             proteins = d(t.proteins), fat = d(t.fat), fiber = d(t.fiber),
+            micros = t.micros.mapValues { it.value / n },
         )
     }
 
@@ -230,6 +238,7 @@ object RecipeLogic {
         val l100 = t.fat?.let { it / t.grams * 100.0 }
         val fi100 = t.fiber?.let { it / t.grams * 100.0 }
         val kcal100 = KcalLogic.fromMacros(g100, p100, l100, fi100) ?: (t.kcal / t.grams * 100.0)
+        val micros100 = t.micros.mapValues { it.value / t.grams * 100.0 }
         return CustomFood(
             name = trimmed,
             kcal100 = kcal100,
@@ -241,6 +250,7 @@ object RecipeLogic {
             recipeSource = source.trim().ifBlank { lines.joinToString("\n") { it.raw } },
             recipeJson = toJson(lines, p),
             portionGrams = t.grams / p,
+            micros = micros100,
         )
     }
 
@@ -263,7 +273,10 @@ object RecipeLogic {
             id = id, date = date, time = time, name = food.name, grams = eaten,
             kcalPer100g = food.kcal100 ?: return null,
             carbs100 = used100, proteins100 = food.proteins, fat100 = food.fat,
-            nutr = food.fiber?.let { mapOf("fiber" to it) } ?: emptyMap(),
+            nutr = buildMap {
+                food.fiber?.let { put("fiber", it) }
+                putAll(food.micros)
+            },
         )
     }
 

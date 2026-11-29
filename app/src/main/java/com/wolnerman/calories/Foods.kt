@@ -20,14 +20,16 @@ data class Food(
 /** Lecture d'une ligne de FoodData (voir l'en-tête de FoodData.kt). */
 internal fun parseFoodRow(line: String): Food {
     val c = line.split('|')
-    require(c.size == 20) { "Ligne d'aliment invalide (${c.size} colonnes) : $line" }
+    val expected = 12 + NUTRIENTS.size
+    require(c.size == expected) { "Ligne d'aliment invalide (${c.size} colonnes, $expected attendues) : $line" }
     fun d(i: Int): Double? = c[i].takeIf { it.isNotBlank() }?.toDouble()
     val nutr = NUTRIENTS.mapIndexedNotNull { i, n -> d(6 + i)?.let { n.key to it } }.toMap()
+    val u = 6 + NUTRIENTS.size
     return Food(
         name = c[0], category = c[1], kcalPer100g = c[2].toInt(), carbs = d(3), proteins = d(4), fat = d(5),
-        nutrients = nutr, unitGrams = d(14), unitLabel = c[15].ifBlank { null },
-        aliases = c[16].split(';').map { it.trim() }.filter { it.isNotEmpty() },
-        fermented = 'F' in c[17], prebiotic = 'P' in c[17], source = c[18], alcohol = d(19),
+        nutrients = nutr, unitGrams = d(u), unitLabel = c[u + 1].ifBlank { null },
+        aliases = c[u + 2].split(';').map { it.trim() }.filter { it.isNotEmpty() },
+        fermented = 'F' in c[u + 3], prebiotic = 'P' in c[u + 3], source = c[u + 4], alcohol = d(u + 5),
     )
 }
 
@@ -57,6 +59,8 @@ val NUTRIENTS = listOf(
     Nutrient("iron", "Fer", "mg"),
     Nutrient("vitc", "Vitamine C", "mg", short = "Vit. C"),
     Nutrient("vitd", "Vitamine D", "µg", short = "Vit. D"),
+    Nutrient("zinc", "Zinc", "mg"),
+    Nutrient("iodine", "Iode", "µg"),
 )
 
 /** Repères journaliers adultes (indicatifs). Limites à 10 % des kcal calculées sur l'objectif. */
@@ -69,5 +73,20 @@ fun referenceIntake(key: String, male: Boolean?, goalKcal: Int): Double = when (
     "iron" -> if (male == true) 11.0 else 16.0
     "vitc" -> 110.0
     "vitd" -> 15.0
+    // ANSES RNP adulte, régime mixte à 600 mg de phytates/j : 11,7 mg (homme) / 9,3 mg (femme).
+    // Sexe inconnu → valeur la plus élevée, comme pour le fer (besoin plus haut retenu par sécurité).
+    "zinc" -> if (male == false) 9.3 else 11.7
+    "iodine" -> 150.0
     else -> 0.0
+}
+
+/** Somme d'un nutriment (valeur absente = 0), comme le cumul du jour dans l'onglet Nutriment. */
+fun nutrientSum(entries: List<Entry>, key: String): Double =
+    entries.sumOf { it.nutrient(key) ?: 0.0 }
+
+/** Moyenne quotidienne : total / nombre de jours distincts ayant au moins une entrée. */
+fun nutrientDailyAverage(entries: List<Entry>, key: String): Double? {
+    val days = entries.map { it.date }.distinct()
+    if (days.isEmpty()) return null
+    return nutrientSum(entries, key) / days.size
 }

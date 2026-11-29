@@ -458,7 +458,8 @@ fun AddEntryCard(onAdd: (Entry) -> Unit) {
                     if (MyFoodsLogic.shouldRemember(entry.name, pickedBuiltin, scanned != null)) runCatching {
                         MyFoods.remember(CustomFood(entry.name, if (unknownKcal) null else k, parseNum(carbs100)?.takeIf { it >= 0 },
                             parseNum(prot100)?.takeIf { it >= 0 }, parseNum(fat100)?.takeIf { it >= 0 }, System.currentTimeMillis(),
-                            parseNum(fiber100)?.takeIf { it >= 0 && fiber100.isNotBlank() }))
+                            parseNum(fiber100)?.takeIf { it >= 0 && fiber100.isNotBlank() },
+                            micros = entry.nutr.filterKeys { it != "fiber" }))
                     }
                     photoPath = null
                     form = FoodForm(); nutrTxt.clear(); fermented = false; prebiotic = false; barcode = ""; scanned = null; scanMsg = null
@@ -967,11 +968,11 @@ fun NutrientsScreen(entries: List<Entry>, goal: Int, male: Boolean?) {
                     if (todays.isEmpty()) Text("Aucune entrée aujourd'hui.", color = Color.Gray)
                     NUTRIENTS.forEach { n ->
                         val ref = referenceIntake(n.key, male, goal)
-                        val total = todays.sumOf { it.nutrient(n.key) ?: 0.0 }
+                        val total = nutrientSum(todays, n.key)
                         val missing = todays.count { it.nutr[n.key] == null }
                         NutrientBar(n, total, ref, missing)
                     }
-                    if (male == null) Text("Astuce : renseigne ton sexe dans Profil pour ajuster le repère en fer.",
+                    if (male == null) Text("Astuce : renseigne ton sexe dans Profil pour ajuster les repères en fer et en zinc.",
                         style = MaterialTheme.typography.bodySmall, color = Color.Gray)
                 }
             }
@@ -985,7 +986,7 @@ fun NutrientsScreen(entries: List<Entry>, goal: Int, male: Boolean?) {
                         Text("Calculée sur $daysWithData jour(s) avec des entrées.", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
                         NUTRIENTS.forEach { n ->
                             val ref = referenceIntake(n.key, male, goal)
-                            val avg = week.sumOf { it.nutrient(n.key) ?: 0.0 } / daysWithData
+                            val avg = nutrientDailyAverage(week, n.key) ?: 0.0
                             val ratio = if (ref > 0) avg / ref else 0.0
                             val (tag, color) = when {
                                 n.isLimit && ratio > 1.0 -> "au-dessus de la limite" to Color(0xFFC62828)
@@ -1008,8 +1009,9 @@ fun NutrientsScreen(entries: List<Entry>, goal: Int, male: Boolean?) {
         item { ProbioticsCard(week) }
         item { PrebioticsCard(week) }
         item {
-            Text("Repères adultes indicatifs (fibres 30 g, calcium 950 mg, fer 11 mg homme / 16 mg femme, vitamine C 110 mg, " +
-                "vitamine D 15 µg ; sucres et graisses saturées < 10 % des kcal de ton objectif, sel < 5 g). " +
+            Text("Repères adultes indicatifs (fibres 30 g, calcium 950 mg, fer 11 mg homme / 16 mg femme, " +
+                "zinc 11,7 mg homme / 9,3 mg femme (ANSES, RNP à 600 mg de phytates/j), iode 150 µg, " +
+                "vitamine C 110 mg, vitamine D 15 µg ; sucres et graisses saturées < 10 % des kcal de ton objectif, sel < 5 g). " +
                 "Ces informations sont indicatives et ne remplacent pas un avis médical.",
                 style = MaterialTheme.typography.bodySmall, color = Color.Gray)
         }

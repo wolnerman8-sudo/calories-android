@@ -20,6 +20,7 @@ data class CustomFood(
     val recipeSource: String? = null,  // v2.20 : texte d'origine de la recette
     val recipeJson: String? = null,    // lignes (corrections, valeurs manuelles) + portions
     val portionGrams: Double? = null,  // poids d'une portion
+    val micros: Map<String, Double> = emptyMap(),  // v2.22 : zinc, iode et autres nutriments (hors fibres) pour 100 g
 )
 
 object MyFoodsLogic {
@@ -35,7 +36,8 @@ object MyFoodsLogic {
         val old = list.firstOrNull { key(it.name) == key(name) }
         val merged = if (old == null) c.copy(name = name) else CustomFood(name,
             c.kcal100 ?: old.kcal100, c.carbs ?: old.carbs, c.proteins ?: old.proteins, c.fat ?: old.fat, c.updatedMs, c.fiber ?: old.fiber,
-            c.recipeSource ?: old.recipeSource, c.recipeJson ?: old.recipeJson, c.portionGrams ?: old.portionGrams)
+            c.recipeSource ?: old.recipeSource, c.recipeJson ?: old.recipeJson, c.portionGrams ?: old.portionGrams,
+            micros = if (c.micros.isNotEmpty()) c.micros else old.micros)
         return listOf(merged) + list.filter { key(it.name) != key(name) }
     }
 
@@ -47,7 +49,10 @@ object MyFoodsLogic {
 
     /** Conversion pour la recherche : kcal inconnues → -1 (le formulaire laisse alors le champ vide). */
     fun toFood(c: CustomFood) = Food(c.name, c.kcal100?.roundToInt() ?: -1, c.carbs, c.proteins, c.fat,
-        nutrients = c.fiber?.let { mapOf("fiber" to it) } ?: emptyMap(),
+        nutrients = buildMap {
+            c.fiber?.let { put("fiber", it) }
+            putAll(c.micros.filterKeys { it != "fiber" })
+        },
         unitGrams = c.portionGrams, unitLabel = c.portionGrams?.let { "portion" },
         category = CATEGORY, source = CATEGORY)
 
@@ -63,14 +68,23 @@ object MyFoodsLogic {
             c.recipeSource?.takeIf { it.isNotBlank() }?.let { put("rs", it) }
             c.recipeJson?.takeIf { it.isNotBlank() }?.let { put("rj", it) }
             c.portionGrams?.let { put("pg", it) }
+            if (c.micros.isNotEmpty()) put("nu", JSONObject().also { nu -> c.micros.forEach { (k, v) -> nu.put(k, v) } })
         }) }
     }.toString()
 
     fun fromJson(s: String?): List<CustomFood> = runCatching {
         val a = JSONArray(s ?: "[]")
         fun JSONObject.d(k: String) = if (has(k)) optDouble(k).takeIf { !it.isNaN() } else null
-        (0 until a.length()).map { i -> a.getJSONObject(i).let { o -> CustomFood(o.getString("n"), o.d("k"), o.d("c"), o.d("p"), o.d("f"), o.optLong("t"), o.d("fi"),
-            o.optString("rs").takeIf { it.isNotBlank() }, o.optString("rj").takeIf { it.isNotBlank() }, o.d("pg")) } }
+        (0 until a.length()).map { i -> a.getJSONObject(i).let { o ->
+            val micros = o.optJSONObject("nu")?.let { nu ->
+                nu.keys().asSequence().mapNotNull { k ->
+                    val v = nu.optDouble(k)
+                    if (v.isNaN()) null else k to v
+                }.toMap()
+            } ?: emptyMap()
+            CustomFood(o.getString("n"), o.d("k"), o.d("c"), o.d("p"), o.d("f"), o.optLong("t"), o.d("fi"),
+            o.optString("rs").takeIf { it.isNotBlank() }, o.optString("rj").takeIf { it.isNotBlank() }, o.d("pg"), micros)
+        } }
     }.getOrDefault(emptyList())
 }
 

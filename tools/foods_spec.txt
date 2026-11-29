@@ -154,7 +154,7 @@ R:1004:30,15006:15,19027:35,18041:20 | Punch coco | 60 | verre | |
 9341 | Quinoa cuit | 200 | assiette | quinoa | 
 9615 | Polenta cuite | 200 | assiette | | 
 9901 | Vermicelles de riz cuites | | | | 
-4003 | Pomme de terre cuite à l'eau | 150 | pomme de terre | pomme de terre cuite;pommes de terre;patates | 
+4003 | Pomme de terre cuite à l'eau | 150 | pomme de terre | pomme de terre cuite;pomme de terre;pommes de terre;patate;patates;pdt;pdt cuite | 
 4026 | Pomme de terre au four | 150 | pomme de terre | | 
 4015 | Pommes de terre sautées | 200 | portion | pommes de terre sautees;pommes sautees | 
 4047 | Purée de pommes de terre | 200 | portion | puree | 
@@ -220,8 +220,8 @@ R:1004:30,15006:15,19027:35,18041:20 | Punch coco | 60 | verre | |
 20276 | Tomate | 120 | tomate | tomate crue | 
 20172 | Tomate cerise | 15 | tomate | | 
 20242 | Tomate cuite | | | | 
-20009 | Carotte crue | 80 | carotte | carotte;carottes rapees | 
-20306 | Carotte cuite | 80 | carotte | | 
+20009 | Carotte crue | 80 | carotte | carotte;carottes;carote;carotte crue;carottes crues;carottes rapees | 
+20306 | Carotte cuite | 80 | carotte | carotte cuite;carottes cuites | 
 20031 | Laitue / salade verte | 50 | portion | salade verte;salade;laitue | 
 20272 | Mesclun | 50 | portion | | 
 20217 | Roquette | 30 | portion | | 
@@ -251,11 +251,17 @@ R:1004:30,15006:15,19027:35,18041:20 | Punch coco | 60 | verre | |
 20326 | Petits pois cuits | 150 | portion | petits pois | 
 20010 | Champignons crus | 100 | portion | champignon | 
 20102 | Champignons de Paris cuits | 100 | portion | | 
-20003 | Betterave rouge cuite | 100 | portion | betterave | 
-20321 | Navet cuit | 150 | portion | | 
-20045 | Radis | 10 | radis | | 
-20023 | Céleri branche | 40 | branche | | 
-20025 | Céleri-rave cuit | 150 | portion | | 
+20091 | Betterave rouge crue | 150 | betterave | betterave;betteraves;betterave crue;betterave rouge;betteraves rouges | 
+20003 | Betterave rouge cuite | 100 | portion | betterave cuite;betteraves cuites;betterave rouge cuite | 
+20064 | Navet cru | 150 | navet | navet;navets;navet cru | 
+20321 | Navet cuit | 150 | portion | navet cuit;navets cuits | 
+20181 | Panais cru | 150 | panais | panais;panais cru | 
+20325 | Panais cuit | 150 | portion | panais cuit | 
+20045 | Radis rouge cru | 10 | radis | radis;radis rouge;radis rouge cru;radis cru;radis roses | 
+20089 | Radis noir cru | 150 | radis noir | radis noir;radis noir cru | 
+20023 | Céleri branche | 40 | branche | celeri;celeri branche;céleri | 
+20055 | Céleri-rave cru | 150 | portion | celeri-rave;celeri rave;céleri rave;céleri-rave;celeri-rave cru;celeri rave cru | 
+20025 | Céleri-rave cuit | 150 | portion | celeri-rave cuit;celeri rave cuit;céleri rave cuit;céleri-rave cuit | 
 20096 | Potiron cuit | 150 | portion | potiron;citrouille | 
 20814 | Giraumon cuit (Martinique) | 150 | portion | giraumon;giromon | 
 20292 | Courge butternut cuite | 150 | portion | butternut;courge | 

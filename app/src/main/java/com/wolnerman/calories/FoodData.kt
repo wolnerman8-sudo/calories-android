@@ -171,7 +171,7 @@ Boulgour cuit|Féculents|131|24.1|4.3|1|3.7|0|0.03|0.2|31|0.67|0|0|200|assiette|
 Quinoa cuit|Féculents|149|27.9|4.7|1.1|3.8|0.9|0.01|0.1|23|1.6|0|0|200|assiette|quinoa||Ciqual 9341|
 Polenta cuite|Féculents|76|16.9|1.4|0|1.6|0.1|0|0|5|0.21|0||200|assiette|||Ciqual 9615|
 Vermicelles de riz cuites|Féculents|87|20.1|1.4|0|0|0|0.02|0|5|0.08|0|0|||||Ciqual 9901|
-Pomme de terre cuite à l'eau|Féculents|81|16.8|1.8|0.3|1.8|0.9|0.05|0.1|6|0.27|2.9|0|150|pomme de terre|pomme de terre cuite;pommes de terre;patates||Ciqual 4003|
+Pomme de terre cuite à l'eau|Féculents|81|16.8|1.8|0.3|1.8|0.9|0.05|0.1|6|0.27|2.9|0|150|pomme de terre|pomme de terre cuite;pomme de terre;pommes de terre;patate;patates;pdt;pdt cuite||Ciqual 4003|
 Pomme de terre au four|Féculents|91|19|2.5|0.1|2.2|1.2|0.03|0|15|1.08|9.6|0|150|pomme de terre|||Ciqual 4026|
 Pommes de terre sautées|Féculents|137|17.3|2.5|5.7|2.6|2.2|0.51|1.2|18|0.73|2||200|portion|pommes de terre sautees;pommes sautees||Ciqual 4015|
 Purée de pommes de terre|Féculents|97|13|2.1|3.7|1.6|1.5|0.37|1.8|35|0.26|6|0.17|200|portion|puree||Ciqual 4047|
@@ -241,8 +241,8 @@ Houmous|Légumineuses|258|9|8.1|19.9|5.2|1.7|1.08|2|||||30|c. à soupe|hummus||C
 Tomate|Légumes|18|3.4|0.5|0|1|3|0|0|7|0.17|19.9||120|tomate|tomate crue||Ciqual 20276|
 Tomate cerise|Légumes|32|5.6|1.3|0|1.2|4.8|0|0|7|0.37|21.8|0|15|tomate|||Ciqual 20172|
 Tomate cuite|Légumes|17|2.8|0.9|0.1|0.7|2.5|0.03|0|11|0.68|22.8|0|||||Ciqual 20242|
-Carotte crue|Légumes|30|5.2|0.8|0|2.9|4.8|0.12|0|36|0|3.7|0|80|carotte|carotte;carottes rapees||Ciqual 20009|
-Carotte cuite|Légumes|30|5.7|0.2|0|3.3|5.1|0.12|0|28|0.19|0.5||80|carotte|||Ciqual 20306|
+Carotte crue|Légumes|30|5.2|0.8|0|2.9|4.8|0.12|0|36|0|3.7|0|80|carotte|carotte;carottes;carote;carotte crue;carottes crues;carottes rapees||Ciqual 20009|
+Carotte cuite|Légumes|30|5.7|0.2|0|3.3|5.1|0.12|0|28|0.19|0.5||80|carotte|carotte cuite;carottes cuites||Ciqual 20306|
 Laitue / salade verte|Légumes|15|1.2|1.4|0.2|1.1|0.7|0.02|0|65|1.1|5.5|0|50|portion|salade verte;salade;laitue||Ciqual 20031|
 Mesclun|Légumes|22|2.5|2|0|2|0|0.05|0|||||50|portion|||Ciqual 20272|
 Roquette|Légumes|28|2.1|2.6|0.7|1.6|2|0.07|0.1|160|1.46|15|0|30|portion|||Ciqual 20217|
@@ -272,11 +272,17 @@ Haricots verts cuits|Légumes|27|3.4|1.8|0|3.2|2.5|0|0|51|0.54|1.2||150|portion|
 Petits pois cuits|Légumes|81|9.9|6.4|0.6|4.8|1.6|0.02|0.1|38|1.2|11.4||150|portion|petits pois||Ciqual 20326|
 Champignons crus|Légumes|24|2.2|2.4|0.3|1.6|1.7|0.01|0.1|8|0.5|2.1|0.2|100|portion|champignon||Ciqual 20010|
 Champignons de Paris cuits|Légumes|29|3|2.2|0.5|2.2|2.3|0.01|0.1|6|1.74|4|0.2|100|portion|||Ciqual 20102|
-Betterave rouge cuite|Légumes|42|7.1|1.4|0.4|2.5|6.7|0.23|0.1|24|0.29|0|0|100|portion|betterave||Ciqual 20003|
-Navet cuit|Légumes|18|3.2|0.8|0|2.1|2.8|0.03|0|32|0.08|7.2||150|portion|||Ciqual 20321|
-Radis|Légumes|11|1.5|0.9|0|1.4|1.1|0.04|0|15|0.4|12.2|0|10|radis|||Ciqual 20045|
-Céleri branche|Légumes|15|2.4|0.6|0|2.2|1.3|0.2|0|46|0.06|5.5|0|40|branche|||Ciqual 20023|
-Céleri-rave cuit|Légumes|36|4.6|1.3|0.9|2.6|2.8|0.15||52|0.32|2.7|0|150|portion|||Ciqual 20025|
+Betterave rouge crue|Légumes|40|6.3|1.6|0.2|2.8|6.3|0.2|0|16|0.8|4.9|0|150|betterave|betterave;betteraves;betterave crue;betterave rouge;betteraves rouges||Ciqual 20091|
+Betterave rouge cuite|Légumes|42|7.1|1.4|0.4|2.5|6.7|0.23|0.1|24|0.29|0|0|100|portion|betterave cuite;betteraves cuites;betterave rouge cuite||Ciqual 20003|
+Navet cru|Légumes|26|4.4|0.9|0.1|1.8|3.7|0.17|0|30|0.3|21|0|150|navet|navet;navets;navet cru||Ciqual 20064|
+Navet cuit|Légumes|18|3.2|0.8|0|2.1|2.8|0.03|0|32|0.08|7.2||150|portion|navet cuit;navets cuits||Ciqual 20321|
+Panais cru|Légumes|68|12.6|1.2|0.3|4.9|4.8|0.03|0.1|36|0.59|17|0|150|panais|panais;panais cru||Ciqual 20181|
+Panais cuit|Légumes|91|16.6|1.9|0.5|5.6|6.2|0.02|0.1|44|0.37|7.9||150|portion|panais cuit||Ciqual 20325|
+Radis rouge cru|Légumes|11|1.5|0.9|0|1.4|1.1|0.04|0|15|0.4|12.2|0|10|radis|radis;radis rouge;radis rouge cru;radis cru;radis roses||Ciqual 20045|
+Radis noir cru|Légumes|28|5.5|0.9|0|1.2|4.3|0.06|0|39|0.23|9.6|0|150|radis noir|radis noir;radis noir cru||Ciqual 20089|
+Céleri branche|Légumes|15|2.4|0.6|0|2.2|1.3|0.2|0|46|0.06|5.5|0|40|branche|celeri;celeri branche;céleri||Ciqual 20023|
+Céleri-rave cru|Légumes|26|4|1.4|0|4.5|1.6|0.09|0|40|0.28|2.9|0|150|portion|celeri-rave;celeri rave;céleri rave;céleri-rave;celeri-rave cru;celeri rave cru||Ciqual 20055|
+Céleri-rave cuit|Légumes|36|4.6|1.3|0.9|2.6|2.8|0.15||52|0.32|2.7|0|150|portion|celeri-rave cuit;celeri rave cuit;céleri rave cuit;céleri-rave cuit||Ciqual 20025|
 Potiron cuit|Légumes|26|4.5|0.8|0.1|2|3.1|0|0|13|0.18|0.8|0|150|portion|potiron;citrouille||Ciqual 20096|
 Giraumon cuit (Martinique)|Légumes|27|4.5|1.1|0.1|2|1.9|||||||150|portion|giraumon;giromon||Ciqual 20814 (énergie calculée)|
 Courge butternut cuite|Légumes|29|5.2|1.1|0|1.8|4|0|0|17|0.15|2.3|0|150|portion|butternut;courge||Ciqual 20292|

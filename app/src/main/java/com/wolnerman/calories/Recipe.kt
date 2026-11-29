@@ -38,6 +38,7 @@ data class LineNutrition(
     val fat: Double?,
     val fiber: Double?,
     val micros: Map<String, Double> = emptyMap(),  // nutriments hors fibres (zinc, iode, …) pour la quantité
+    val alcohol: Double? = null,  // éthanol de la quantité (g), pour les boissons alcoolisées
 )
 
 data class RecipeTotals(
@@ -51,6 +52,7 @@ data class RecipeTotals(
     val included: Int,
     val excluded: Int,
     val micros: Map<String, Double> = emptyMap(),
+    val alcohol: Double? = null,
 )
 
 object RecipeLogic {
@@ -163,6 +165,7 @@ object RecipeLogic {
                 proteins = line.manualProt100?.times(factor), fat = line.manualFat100?.times(factor),
                 fiber = line.manualFiber100?.times(factor),
                 micros = emptyMap(),
+                alcohol = null,
             )
         }
         val f = line.food ?: return null
@@ -176,6 +179,7 @@ object RecipeLogic {
             proteins = f.proteins?.times(factor), fat = f.fat?.times(factor),
             fiber = fib?.times(factor),
             micros = f.nutrients.filterKeys { it != "fiber" }.mapValues { it.value * factor },
+            alcohol = f.alcohol?.takeIf { it > 0 }?.times(factor),
         )
     }
 
@@ -199,6 +203,7 @@ object RecipeLogic {
             included = included.size,
             excluded = nuts.count { it.second == null },
             micros = micros,
+            alcohol = sum { it.alcohol },
         )
     }
 
@@ -210,6 +215,7 @@ object RecipeLogic {
             carbs = d(t.carbs), carbsUsed = d(t.carbsUsed),
             proteins = d(t.proteins), fat = d(t.fat), fiber = d(t.fiber),
             micros = t.micros.mapValues { it.value / n },
+            alcohol = d(t.alcohol),
         )
     }
 
@@ -237,7 +243,8 @@ object RecipeLogic {
         val p100 = t.proteins?.let { it / t.grams * 100.0 }
         val l100 = t.fat?.let { it / t.grams * 100.0 }
         val fi100 = t.fiber?.let { it / t.grams * 100.0 }
-        val kcal100 = KcalLogic.fromMacros(g100, p100, l100, fi100) ?: (t.kcal / t.grams * 100.0)
+        val alc100 = t.alcohol?.let { it / t.grams * 100.0 }
+        val kcal100 = KcalLogic.fromMacros(g100, p100, l100, fi100, alc100) ?: (t.kcal / t.grams * 100.0)
         val micros100 = t.micros.mapValues { it.value / t.grams * 100.0 }
         return CustomFood(
             name = trimmed,
@@ -251,6 +258,7 @@ object RecipeLogic {
             recipeJson = toJson(lines, p),
             portionGrams = t.grams / p,
             micros = micros100,
+            alcohol = alc100,
         )
     }
 

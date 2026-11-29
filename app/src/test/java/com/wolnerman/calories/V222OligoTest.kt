@@ -23,7 +23,7 @@ class V222OligoTest {
     }
 
     @Test fun foodCountIsUnchanged() {
-        assertEquals(568, BUILTIN_FOODS.size)
+        assertEquals(569, BUILTIN_FOODS.size)
         assertEquals(10, NUTRIENTS.size)
         assertTrue(NUTRIENTS.any { it.key == "zinc" && it.unit == "mg" && it.label == "Zinc" })
         assertTrue(NUTRIENTS.any { it.key == "iodine" && it.unit == "µg" && it.label == "Iode" })
@@ -32,8 +32,8 @@ class V222OligoTest {
     @Test fun zincAndIodineCoverageFromCiqual() {
         val withZinc = BUILTIN_FOODS.count { "zinc" in it.nutrients }
         val withIodine = BUILTIN_FOODS.count { "iodine" in it.nutrients }
-        assertEquals(528, withZinc)
-        assertEquals(433, withIodine)
+        assertEquals(529, withZinc)
+        assertEquals(434, withIodine)
         // traces / « < » sont stockées 0, comme le fer (jamais une valeur inventée)
         assertTrue(BUILTIN_FOODS.count { it.nutrients["zinc"] == 0.0 } >= 1)
         assertTrue(BUILTIN_FOODS.count { it.nutrients["iodine"] == 0.0 } >= 1)

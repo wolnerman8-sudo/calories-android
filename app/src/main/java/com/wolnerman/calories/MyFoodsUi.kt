@@ -89,7 +89,7 @@ private fun MyFoodDialog(c: CustomFood, onDismiss: () -> Unit, onSave: (CustomFo
                 val c2 = parseNum(carbs)?.takeIf { it >= 0 }; val p2 = parseNum(prot)?.takeIf { it >= 0 }; val f2 = parseNum(fat)?.takeIf { it >= 0 }
                 val fi2 = parseNum(fiber)?.takeIf { it >= 0 && fiber.isNotBlank() }
                 val k = KcalLogic.fromMacros(c2, p2, f2, fi2) ?: parseNum(kcal)?.takeIf { it in 0.0..1000.0 }
-                onSave(CustomFood(name.trim(), k, c2, p2, f2, System.currentTimeMillis(), fi2, c.recipeSource, c.recipeJson, c.portionGrams, c.micros))
+                onSave(CustomFood(name.trim(), k, c2, p2, f2, System.currentTimeMillis(), fi2, c.recipeSource, c.recipeJson, c.portionGrams, c.micros, c.alcohol))
             }) { Text("Enregistrer") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } })

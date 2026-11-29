@@ -1,6 +1,7 @@
 # Spécification de la base d'aliments intégrée (v2.3).
 # Ligne : code Ciqual | nom affiché | poids unitaire g | unité | alias (;) | drapeaux (F=fermenté, P=prébiotique)
 # R:… = recette calculée à partir d'ingrédients Ciqual (code:grammes,…). X:kcal,G,P,L = valeur conservée des versions précédentes.
+# A:code,champ=valeur = fiche Ciqual du code, avec ajustement (ex. alcool) ; les micronutriments restent ceux de Ciqual.
 ## Œufs
 22000 | Œuf entier (cru) | 50 | œuf | oeuf;oeuf entier;oeuf cru;oeuf frais | 
 22010 | Œuf dur | 50 | œuf | oeuf cuit;oeuf bouilli;oeufs durs | 
@@ -540,6 +541,7 @@ R:1004:30,15006:15,19027:35,18041:20 | Punch coco | 60 | verre | |
 18025 | Kombucha | 250 | verre | kombucha | F
 5001 | Bière | 330 | canette | biere | 
 5002 | Bière forte | 330 | canette | | 
+A:5002,alcohol=6.79 | Bavaria 8.6 Original | 500 | canette | Bavaria 8.6;bavaria;bière 8,6 %;biere 8.6;8.6 Original;8,6 original;8.6;8,6;bière forte 8.6;Intense Blond Beer;Bavaria 8.6 Original (Intense Blond Beer) | 
 5030 | Bière sans alcool | 330 | canette | | 
 5214 | Vin rouge | 125 | verre | vin | 
 5215 | Vin blanc | 125 | verre | | 

@@ -571,6 +571,7 @@ Boisson à l'amande|Boissons|36|0.7|1.1|3.2|0|0|0.05|0.3|12|0.1|0|0|0.11|0|250|v
 Kombucha|Boissons|7|1.4|0.2|0|0|1.4|0.01|0|6|0|0|0|0|0|250|verre|kombucha|F|Ciqual 18025|
 Bière|Boissons|39|3.1|0.4|0|0|0.1|0|0|6|0.01|0|0|0|1.9|330|canette|biere||Ciqual 5001|3.6
 Bière forte|Boissons|62|4.6|0.5|0|0||0.02|0|4|0.02|0|0|0.01|1.8|330|canette|||Ciqual 5002|6
+Bavaria 8.6 Original|Boissons|68|4.6|0.5|0|0||0.02|0|4|0.02|0|0|0.01|1.8|500|canette|Bavaria 8.6;bavaria;bière 8,6 %;biere 8.6;8.6 Original;8,6 original;8.6;8,6;bière forte 8.6;Intense Blond Beer;Bavaria 8.6 Original (Intense Blond Beer)||Ciqual 5002 (alcool ajusté à 8,6 % vol)|6.79
 Bière sans alcool|Boissons|29|6.1|0.2|0.1|0|3.3|0.01|0|5|0.01||0|0|1|330|canette|||Ciqual 5030|0.6
 Vin rouge|Boissons|76|0|0.2|0|0|0|0|0|6|0.36|0|0|0|0|125|verre|vin||Ciqual 5214|10.8
 Vin blanc|Boissons|55|0.2|0.2|0|0|0.2|0.01|0|7|0.34|0|0|0|0|125|verre|||Ciqual 5215|7.8

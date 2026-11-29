@@ -21,6 +21,7 @@ data class CustomFood(
     val recipeJson: String? = null,    // lignes (corrections, valeurs manuelles) + portions
     val portionGrams: Double? = null,  // poids d'une portion
     val micros: Map<String, Double> = emptyMap(),  // v2.22 : zinc, iode et autres nutriments (hors fibres) pour 100 g
+    val alcohol: Double? = null,  // v2.23 : éthanol g/100 g, pour les recettes à boisson alcoolisée
 )
 
 object MyFoodsLogic {
@@ -37,7 +38,8 @@ object MyFoodsLogic {
         val merged = if (old == null) c.copy(name = name) else CustomFood(name,
             c.kcal100 ?: old.kcal100, c.carbs ?: old.carbs, c.proteins ?: old.proteins, c.fat ?: old.fat, c.updatedMs, c.fiber ?: old.fiber,
             c.recipeSource ?: old.recipeSource, c.recipeJson ?: old.recipeJson, c.portionGrams ?: old.portionGrams,
-            micros = if (c.micros.isNotEmpty()) c.micros else old.micros)
+            micros = if (c.micros.isNotEmpty()) c.micros else old.micros,
+            alcohol = c.alcohol ?: old.alcohol)
         return listOf(merged) + list.filter { key(it.name) != key(name) }
     }
 
@@ -54,7 +56,7 @@ object MyFoodsLogic {
             putAll(c.micros.filterKeys { it != "fiber" })
         },
         unitGrams = c.portionGrams, unitLabel = c.portionGrams?.let { "portion" },
-        category = CATEGORY, source = CATEGORY)
+        category = CATEGORY, source = CATEGORY, alcohol = c.alcohol)
 
     fun isMine(f: Food) = f.category == CATEGORY
 
@@ -69,6 +71,7 @@ object MyFoodsLogic {
             c.recipeJson?.takeIf { it.isNotBlank() }?.let { put("rj", it) }
             c.portionGrams?.let { put("pg", it) }
             if (c.micros.isNotEmpty()) put("nu", JSONObject().also { nu -> c.micros.forEach { (k, v) -> nu.put(k, v) } })
+            c.alcohol?.takeIf { it > 0 }?.let { put("al", it) }
         }) }
     }.toString()
 
@@ -83,7 +86,7 @@ object MyFoodsLogic {
                 }.toMap()
             } ?: emptyMap()
             CustomFood(o.getString("n"), o.d("k"), o.d("c"), o.d("p"), o.d("f"), o.optLong("t"), o.d("fi"),
-            o.optString("rs").takeIf { it.isNotBlank() }, o.optString("rj").takeIf { it.isNotBlank() }, o.d("pg"), micros)
+            o.optString("rs").takeIf { it.isNotBlank() }, o.optString("rj").takeIf { it.isNotBlank() }, o.d("pg"), micros, o.d("al"))
         } }
     }.getOrDefault(emptyList())
 }

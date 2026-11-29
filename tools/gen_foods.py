@@ -56,6 +56,24 @@ for line in open(os.path.join(HERE, 'foods_spec.txt'), encoding='utf-8'):
         k, g, p, l = map(float, key[2:].split(','))
         r = {kk: None for kk in COL}; r.update(kcal=k, G=g, P=p, L=l); src = 'valeur approximative (versions précédentes)'
         if name == 'Lambi cuit': LAMBI = r
+    elif key.startswith('A:'):
+        # A:code,champ=valeur : fiche Ciqual du code, champs indiqués remplacés (micronutriments inchangés).
+        parts = key[2:].split(',')
+        code = parts[0]
+        r, src0, _ = ciq(code)
+        explicit_kcal = False
+        for part in parts[1:]:
+            k, v = part.split('=', 1)
+            if k not in COL and k != 'kcal':
+                raise SystemExit(f'champ inconnu dans {key}')
+            r[k] = float(v.replace(',', '.'))
+            if k == 'kcal': explicit_kcal = True
+            if k == 'alcohol':
+                frac = v.replace(',', '.').split('.')
+                r['_alc_dec'] = max(1, len(frac[1]) if len(frac) > 1 else 1)
+        if not explicit_kcal and None not in (r['G'], r['P'], r['L']):
+            r['kcal'] = 4*r['G'] + 4*r['P'] + 9*r['L'] + 2*(r['fiber'] or 0) + 7*(r['alcohol'] or 0)
+        src = f'Ciqual {code} (alcool ajusté à 8,6 % vol)' if 'alcohol' in {p.split('=',1)[0] for p in parts[1:]} else f'Ciqual {code} (valeurs ajustées)'
     else: r, src, _ = ciq(key)
     if r['kcal'] is None: raise SystemExit(f'kcal inconnues : {line}')
     if name in names: raise SystemExit(f'doublon : {name}')
@@ -82,7 +100,7 @@ for i, c in enumerate(cats):
     for (cc, name, r, unit, ul, al, fl, src) in rows:
         if cc != c: continue
         vals = [str(round(r['kcal'])), n(r['G'], 1), n(r['P'], 1), n(r['L'], 1)] + [n(r[k], ndec(k)) for k in NUT]
-        line = '|'.join([name, c] + vals + [unit, ul, al, fl, src, n(r['alcohol'], 1) if (r['alcohol'] or 0) > 0 else ''])
+        line = '|'.join([name, c] + vals + [unit, ul, al, fl, src, n(r['alcohol'], r.get('_alc_dec', 1)) if (r['alcohol'] or 0) > 0 else ''])
         assert '"""' not in line and '$' not in line
         out.append(line)
     out.append('"""')

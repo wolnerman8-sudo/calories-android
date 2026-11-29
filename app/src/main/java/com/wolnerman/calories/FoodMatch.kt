@@ -206,15 +206,18 @@ private fun rank(query: String, foods: List<Food>, prefixMode: Boolean): List<Sc
  */
 fun findFood(query: String, foods: List<Food> = FoodCatalog.all()): Food? {
     val rest = parseQuantity(query).rest
-    if (fold(rest).replace(" ", "").length < 2) return null
-    return rank(rest, foods, prefixMode = false).firstOrNull()?.food
+    // « 8.6 » seul est un alias, pas une quantité (parseQuantity consommerait tout le texte).
+    val text = if (fold(rest).replace(" ", "").length >= 2) rest else query
+    if (fold(text).replace(" ", "").length < 2) return null
+    return rank(text, foods, prefixMode = false).firstOrNull()?.food
 }
 
 /** Suggestions pour la liste déroulante (le dernier mot peut être incomplet, en cours de frappe). */
 fun suggestFoods(query: String, foods: List<Food> = FoodCatalog.all(), limit: Int = 40): List<Food> {
     val rest = parseQuantity(query).rest
-    if (fold(rest).isEmpty()) return foods.take(limit)
-    return rank(rest, foods, prefixMode = true).take(limit).map { it.food }
+    val text = if (fold(rest).isNotEmpty()) rest else query
+    if (fold(text).isEmpty()) return foods.take(limit)
+    return rank(text, foods, prefixMode = true).take(limit).map { it.food }
 }
 
 /** « 155 kcal · G 1 · P 13 · L 11 (/100 g) » pour la liste déroulante. */

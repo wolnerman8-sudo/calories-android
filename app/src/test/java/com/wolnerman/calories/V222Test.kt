@@ -83,7 +83,7 @@ class V222Test {
             "Navet cru", "Panais cru", "Panais cuit", "Céleri-rave cru", "Pomme de terre cuite à l'eau",
         )
         names.forEach { n -> assertEquals(1, BUILTIN_FOODS.count { it.name == n }) }
-        assertEquals(568, BUILTIN_FOODS.size)
+        assertEquals(569, BUILTIN_FOODS.size)
         assertTrue(BUILTIN_FOODS.none { it.name == "Radis" }) // ancien libellé remplacé, alias « radis » conservé
     }
 

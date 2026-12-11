@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.health.READ_WEIGHT" />
     <uses-permission android:name="android.permission.health.WRITE_WEIGHT" />
     <uses-permission android:name="android.permission.health.READ_STEPS" />
+    <!-- v2.24 : masse grasse lue pour la courbe d'évolution (facultatif) -->
+    <uses-permission android:name="android.permission.health.READ_BODY_FAT" />
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
     </queries>

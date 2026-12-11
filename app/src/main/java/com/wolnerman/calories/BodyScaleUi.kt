@@ -50,6 +50,14 @@ fun BodyScaleCard(age: Int?, onUseWeight: (Double) -> Unit) {
     var permMsg by remember { mutableStateOf<String?>(null) }
     val df = remember { SimpleDateFormat("EEE d MMM HH:mm", Locale.FRENCH) }
     LaunchedEffect(debug) { mgr.logAll = debug }
+    // v2.24 : pesées lues dans Santé Connect (poids + masse grasse), fusionnées avec l'historique local de Calories
+    var hcMeasures by remember { mutableStateOf(HealthSync.BodyHistory()) }
+    LaunchedEffect(mgr.history, HealthRefresh.tick) { hcMeasures = HealthSync.bodyHistory(ctx) }
+    val chartMeasures = remember(mgr.history, hcMeasures) {
+        WeightChartLogic.merge(
+            mgr.history.map { BodyMeasure(it.timeMs, it.kg, it.fatPct?.takeIf { f -> f in 1.0..80.0 }, "local") },
+            hcMeasures.weights, hcMeasures.fat)
+    }
     // v2.13 : une pesée enregistrée pendant que cet écran est ouvert → rafraîchir le champ Poids
     val syncAtOpen = remember { mgr.profileSync.first }
     LaunchedEffect(mgr.profileSync.first) {
@@ -155,6 +163,9 @@ fun BodyScaleCard(age: Int?, onUseWeight: (Double) -> Unit) {
                     }
                 }
             }
+
+            // v2.24 : courbe d'évolution du poids, juste au-dessus de « Dernières pesées »
+            WeightEvolutionSection(chartMeasures)
 
             if (mgr.history.isNotEmpty()) {
                 Text("Dernières pesées", style = MaterialTheme.typography.labelLarge)

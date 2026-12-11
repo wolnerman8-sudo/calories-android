@@ -10,6 +10,7 @@ import androidx.health.connect.client.records.MealType
 import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.records.BodyFatRecord
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.records.metadata.Device
 import androidx.compose.runtime.getValue
@@ -83,6 +84,7 @@ object HealthSync {
         HealthPermission.getReadPermission(WeightRecord::class),
         HealthPermission.getWritePermission(WeightRecord::class),   // v2.5 : pesées de la balance pèse-personne
         HealthPermission.getReadPermission(StepsRecord::class),
+        HealthPermission.getReadPermission(BodyFatRecord::class),  // v2.24 : courbe de masse grasse (facultatif)
     )
     val WRITE_WEIGHT: String = HealthPermission.getWritePermission(WeightRecord::class)
     val READ_WEIGHT: String = HealthPermission.getReadPermission(WeightRecord::class)
@@ -153,6 +155,48 @@ object HealthSync {
     suspend fun delete(ctx: Context, entries: List<Entry>): Result<Unit> = runCatching {
         if (!enabled(ctx) || entries.isEmpty()) return@runCatching
         client(ctx).deleteRecords(NutritionRecord::class, emptyList(), entries.map { HealthMapping.clientId(it) })
+    }
+
+    val READ_BODY_FAT: String = HealthPermission.getReadPermission(BodyFatRecord::class)
+
+    /** v2.24 : pesées et mesures de masse grasse lues dans Santé Connect. */
+    data class BodyHistory(val weights: List<BodyMeasure> = emptyList(), val fat: List<BodyMeasure> = emptyList(),
+                           val weightReadable: Boolean = false, val fatReadable: Boolean = false)
+
+    private suspend fun <T : androidx.health.connect.client.records.Record> readAll(
+        c: HealthConnectClient, type: kotlin.reflect.KClass<T>, range: TimeRangeFilter): List<T> {
+        val out = mutableListOf<T>()
+        var token: String? = null
+        var pages = 0
+        do {
+            val r = c.readRecords(ReadRecordsRequest(type, range, pageSize = 1000, pageToken = token))
+            out += r.records
+            token = r.pageToken
+            pages++
+        } while (!token.isNullOrEmpty() && pages < 20)
+        return out
+    }
+
+    /**
+     * v2.24 : toutes les pesées (WeightRecord, tout l'historique lisible) et la masse grasse (BodyFatRecord)
+     * présentes dans Santé Connect. Lecture seule ; rien n'est lu si l'autorisation correspondante manque.
+     * Santé Connect ne donne accès qu'aux 30 derniers jours tant que l'autorisation « données plus anciennes » n'existe pas :
+     * l'historique local de Calories complète alors la courbe.
+     */
+    suspend fun bodyHistory(ctx: Context): BodyHistory {
+        if (!available(ctx)) return BodyHistory()
+        return try {
+            val c = client(ctx)
+            val g = c.permissionController.getGrantedPermissions()
+            val range = TimeRangeFilter.before(Instant.now().plus(1, ChronoUnit.DAYS))
+            val wOk = HealthPermission.getReadPermission(WeightRecord::class) in g
+            val fOk = READ_BODY_FAT in g
+            val w = if (wOk) runCatching { readAll(c, WeightRecord::class, range) }.getOrDefault(emptyList())
+                .map { BodyMeasure(it.time.toEpochMilli(), it.weight.inKilograms, null, "hc") } else emptyList()
+            val f = if (fOk) runCatching { readAll(c, BodyFatRecord::class, range) }.getOrDefault(emptyList())
+                .map { BodyMeasure(it.time.toEpochMilli(), null, it.percentage.value, "hc") } else emptyList()
+            BodyHistory(w, f, wOk, fOk)
+        } catch (e: Exception) { BodyHistory() }
     }
 
     /** Dernier poids (90 derniers jours) et pas d'aujourd'hui. */
